@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRONCORE GYM — Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <h1 class="login-logo">IRONCORE GYM</h1>
+      <div class="role-toggle" role="tablist">
+        <button type="button" id="btn-role-admin" class="role-btn active" data-role="admin">Admin</button>
+        <button type="button" id="btn-role-member" class="role-btn" data-role="member">Member</button>
+      </div>
+      <p id="login-error" class="login-error hidden" aria-live="polite"></p>
+
+      <form id="form-admin-login" class="login-form">
+        <label class="field-label">Username</label>
+        <input type="text" id="admin-user" class="input" autocomplete="username" />
+        <label class="field-label">Password</label>
+        <input type="password" id="admin-pass" class="input" autocomplete="current-password" />
+        <button type="submit" class="btn btn-block">Sign In</button>
+      </form>
+
+      <form id="form-member-login" class="login-form hidden">
+        <label class="field-label">Member ID</label>
+        <input type="text" id="member-id" class="input" placeholder="e.g. M0042" />
+        <label class="field-label">Full Name</label>
+        <input type="text" id="member-name" class="input" placeholder="As written on your profile" />
+        <button type="submit" class="btn btn-block">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN APP -->
+  <div id="admin-app" class="admin-app hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">IRONCORE</div>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">◆</span> Dashboard
+        </button>
+        <button type="button" class="nav-item" data-view="members">
+          <span class="nav-icon" aria-hidden="true">◎</span> Members
+        </button>
+        <button type="button" class="nav-item" data-view="subscriptions">
+          <span class="nav-icon" aria-hidden="true">▣</span> Subscriptions
+        </button>
+        <button type="button" class="nav-item" data-view="payments">
+          <span class="nav-icon" aria-hidden="true">$</span> Payments
+        </button>
+        <button type="button" class="nav-item" data-view="attendance">
+          <span class="nav-icon" aria-hidden="true">✓</span> Attendance
+        </button>
+        <button type="button" class="nav-item" data-view="reports">
+          <span class="nav-icon" aria-hidden="true">≡</span> Reports
+        </button>
+        <button type="button" class="nav-item" data-view="trainers">
+          <span class="nav-icon" aria-hidden="true">★</span> Trainers
+        </button>
+      </nav>
+      <button type="button" id="btn-admin-logout" class="nav-item nav-logout">
+        <span class="nav-icon" aria-hidden="true">↩</span> Logout
+      </button>
+    </aside>
+
+    <main class="main-content">
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="view">
+        <header class="page-header">
+          <h2 class="page-title">Dashboard</h2>
+        </header>
+        <div class="stats-row">
+          <div class="stat-card"><span class="stat-icon">👥</span><div class="stat-label">Total Members</div><div id="dash-total-members" class="stat-value">0</div></div>
+          <div class="stat-card"><span class="stat-icon">✓</span><div class="stat-label">Active Subscriptions</div><div id="dash-active-subs" class="stat-value">0</div></div>
+          <div class="stat-card"><span class="stat-icon">!</span><div class="stat-label">Expired Subscriptions</div><div id="dash-expired-subs" class="stat-value">0</div></div>
+          <div class="stat-card"><span class="stat-icon">◎</span><div class="stat-label">Today's Attendance</div><div id="dash-today-att" class="stat-value">0</div></div>
+        </div>
+        <div class="income-banner">
+          <div>
+            <div class="income-label">Today's Daily Income</div>
+            <div id="dash-today-income" class="income-amount">EGP 0</div>
+          </div>
+        </div>
+        <div class="clock-card">
+          <div id="live-clock" class="live-clock">—</div>
+          <div id="live-date" class="live-date">—</div>
+        </div>
+        <div class="panel">
+          <h3 class="panel-title">Recent Activity</h3>
+          <ul id="recent-activity" class="activity-list"></ul>
+        </div>
+      </section>
+
+      <!-- Members -->
+      <section id="view-members" class="view hidden">
+        <header class="page-header row-header">
+          <h2 class="page-title">Members</h2>
+          <button type="button" id="btn-add-member" class="btn">Add Member</button>
+        </header>
+        <input type="search" id="member-search" class="search-input" placeholder="Search by name or ID..." />
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Subscription</th><th>Status</th><th></th></tr></thead>
+            <tbody id="members-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Subscriptions -->
+      <section id="view-subscriptions" class="view hidden">
+        <header class="page-header"><h2 class="page-title">Subscriptions</h2></header>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Member</th><th>Type</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
+            <tbody id="subs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Payments -->
+      <section id="view-payments" class="view hidden">
+        <header class="page-header row-header">
+          <h2 class="page-title">Payments</h2>
+          <button type="button" id="btn-add-payment" class="btn">Add Payment</button>
+        </header>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Member</th><th>Subscription</th><th>Amount</th><th>Method</th><th>Date</th></tr></thead>
+            <tbody id="payments-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Attendance -->
+      <section id="view-attendance" class="view hidden">
+        <header class="page-header row-header">
+          <div>
+            <h2 class="page-title">Attendance</h2>
+            <p class="subline">Today's check-ins: <strong id="att-today-count">0</strong></p>
+          </div>
+          <button type="button" id="btn-add-attendance" class="btn">Add Attendance</button>
+        </header>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Member</th><th>Time</th><th>Date</th></tr></thead>
+            <tbody id="attendance-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="view-reports" class="view hidden">
+        <header class="page-header"><h2 class="page-title">Reports</h2></header>
+        <div class="report-highlights">
+          <div class="highlight-card"><div class="hl-label">Today's Income</div><div id="rep-today-income" class="hl-value">EGP 0</div></div>
+          <div class="highlight-card"><div class="hl-label">Today's Visitors</div><div id="rep-today-visitors" class="hl-value">0</div></div>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <h3 class="panel-title">Monthly Income</h3>
+            <div class="table-wrap inner">
+              <table class="data-table compact">
+                <thead><tr><th>Month</th><th>Total (EGP)</th></tr></thead>
+                <tbody id="rep-income-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <h3 class="panel-title">Monthly Visitor Count</h3>
+            <div class="table-wrap inner">
+              <table class="data-table compact">
+                <thead><tr><th>Month</th><th>Visitors</th></tr></thead>
+                <tbody id="rep-visitors-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trainers -->
+      <section id="view-trainers" class="view hidden">
+        <header class="page-header"><h2 class="page-title">Trainers</h2></header>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Trainer</th><th>Members</th><th>Rating</th><th>Employment</th><th></th></tr></thead>
+            <tbody id="trainers-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MEMBER APP -->
+  <div id="member-app" class="member-app hidden">
+    <header class="member-topbar">
+      <span class="member-brand">IRONCORE</span>
+      <button type="button" id="btn-member-logout" class="btn btn-small">Logout</button>
+    </header>
+    <div class="member-wrap">
+      <div class="member-welcome card">
+        <h2 id="member-welcome-title">Welcome</h2>
+        <p id="member-welcome-sub" class="muted">Member portal</p>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Your Subscription</h3>
+        <p><strong id="mem-sub-type">—</strong></p>
+        <p class="muted" id="mem-days-text">Days remaining: —</p>
+        <div class="progress-track"><div id="mem-progress-bar" class="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">InBody Status</h3>
+        <p id="mem-inbody" class="muted">—</p>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Today's Classes</h3>
+        <ul id="mem-classes" class="class-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="presentation"></div>
+
+  <div id="modal-member-detail" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="md-member-title">
+    <div class="modal-header"><h3 id="md-member-title">Member Details</h3><button type="button" class="modal-close" data-close="member-detail">&times;</button></div>
+    <div class="modal-body" id="md-member-body"></div>
+  </div>
+
+  <div id="modal-add-member" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-header"><h3>Add Member</h3><button type="button" class="modal-close" data-close="add-member">&times;</button></div>
+    <div class="modal-body">
+      <form id="form-add-member">
+        <label class="field-label">Name</label>
+        <input type="text" name="name" class="input" required />
+        <label class="field-label">Age</label>
+        <input type="number" name="age" class="input" min="12" max="90" required />
+        <label class="field-label">Gender</label>
+        <select name="gender" class="input"><option>Male</option><option>Female</option></select>
+        <label class="field-label">Subscription Type</label>
+        <select name="subscriptionType" class="input"><option>Basic</option><option>Premium</option><option>Platinum</option><option>Student</option></select>
+        <label class="field-label">Trainer</label>
+        <select name="trainerName" id="add-member-trainer" class="input"></select>
+        <label class="field-label">Start Date</label>
+        <input type="date" name="startDate" class="input" required />
+        <label class="field-label">End Date</label>
+        <input type="date" name="endDate" class="input" required />
+        <button type="submit" class="btn btn-block">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-add-payment" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-header"><h3>Add Payment</h3><button type="button" class="modal-close" data-close="add-payment">&times;</button></div>
+    <div class="modal-body">
+      <form id="form-add-payment">
+        <label class="field-label">Member</label>
+        <select name="memberName" id="pay-member-select" class="input" required></select>
+        <label class="field-label">Subscription Type</label>
+        <select name="subscriptionType" class="input"><option>Basic</option><option>Premium</option><option>Platinum</option><option>Student</option></select>
+        <label class="field-label">Amount (EGP)</label>
+        <input type="number" name="amount" class="input" min="1" step="1" required />
+        <label class="field-label">Payment Method</label>
+        <div class="method-toggle">
+          <button type="button" id="pay-method-cash" class="method-btn active" data-method="Cash">Cash</button>
+          <button type="button" id="pay-method-visa" class="method-btn" data-method="Visa">Visa</button>
+        </div>
+        <input type="hidden" name="method" id="pay-method-value" value="Cash" />
+        <div id="visa-fields" class="hidden">
+          <label class="field-label">Card number (6 digits)</label>
+          <input type="text" name="cardNumber" id="pay-card" class="input" maxlength="6" inputmode="numeric" />
+          <p id="pay-card-error" class="inline-error hidden">Card number must be exactly 6 digits.</p>
+        </div>
+        <button type="submit" class="btn btn-block">Record Payment</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-add-attendance" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-header"><h3>Mark Attendance</h3><button type="button" class="modal-close" data-close="add-attendance">&times;</button></div>
+    <div class="modal-body">
+      <form id="form-add-attendance">
+        <label class="field-label">Member</label>
+        <select name="memberId" id="att-member-select" class="input" required></select>
+        <button type="submit" class="btn btn-block">Check In</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-trainer-detail" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-header"><h3 id="md-trainer-title">Trainer</h3><button type="button" class="modal-close" data-close="trainer-detail">&times;</button></div>
+    <div class="modal-body" id="md-trainer-body"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
